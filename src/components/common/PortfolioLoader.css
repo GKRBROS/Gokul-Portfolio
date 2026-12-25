@@ -1,0 +1,47 @@
+.editorial-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+}
+
+.editorial-loader__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.35rem;
+}
+
+.editorial-loader__svg {
+  display: block;
+}
+
+.editorial-loader__mask {
+  overflow: hidden;
+}
+
+.editorial-loader__wordmark {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  color: var(--text-secondary);
+}
+
+.editorial-loader__track {
+  width: 120px;
+  height: 1px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.editorial-loader__fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: var(--accent-primary);
+}

@@ -1,0 +1,97 @@
+.hero-portrait-stage {
+  position: relative;
+  width: 390px;
+  height: 390px;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.hero-portrait-backdrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-portrait-halo {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--accent-glow) 0%,
+    rgba(129, 140, 248, 0.08) 48%,
+    transparent 72%
+  );
+  filter: blur(22px);
+}
+
+.hero-portrait-orbit-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-portrait-frame {
+  position: relative;
+  z-index: 1;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.03), rgba(12, 13, 14, 0.65));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.hero-portrait-float {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: bottom center;
+}
+
+.hero-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.hero-portrait-fallback {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+@media (max-width: 960px) {
+  .hero-portrait-stage {
+    width: 300px;
+    height: 300px;
+  }
+  .hero-portrait-frame {
+    width: 244px;
+    height: 244px;
+  }
+  .hero-portrait-halo {
+    width: 230px;
+    height: 230px;
+  }
+}

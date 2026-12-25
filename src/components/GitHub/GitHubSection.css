@@ -1,0 +1,108 @@
+.github-empty-card {
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  flex-wrap: wrap;
+}
+
+.github-empty-icon {
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.github-empty-card h3 {
+  font-size: 1.12rem;
+  margin-bottom: 0.35rem;
+}
+
+.github-empty-card p {
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  max-width: 680px;
+}
+
+.github-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.github-profile-bar {
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.github-profile-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.github-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-primary);
+}
+
+.github-bio {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+}
+
+.github-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.github-repos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.15rem;
+}
+
+.github-repo-card {
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.github-repo-card:hover {
+  transform: translateY(-3px);
+}
+
+.github-repo-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--accent-primary);
+}
+
+.github-repo-card__desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.github-repo-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.github-repo-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}

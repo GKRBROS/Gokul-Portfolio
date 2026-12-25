@@ -1,0 +1,144 @@
+:root {
+  --font-display: 'Syne', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-full: 9999px;
+
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-slow: 480ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  --container-max: 1280px;
+  --nav-height: 68px;
+}
+
+/* 1. DARK THEME (Editorial Obsidian + International Vermilion) */
+[data-theme='dark'] {
+  --bg-primary: #0c0d0e;
+  --bg-secondary: #131416;
+  --bg-surface: #16171a;
+  --bg-surface-solid: #16171a;
+  --bg-surface-hover: #1d1f23;
+  --bg-glass: rgba(12, 13, 14, 0.9);
+
+  --text-primary: #f3f1ec;
+  --text-secondary: #a19e96;
+  --text-muted: #6e6b64;
+
+  --accent-primary: #e04f33;
+  --accent-secondary: #c93e24;
+  --accent-glow: rgba(224, 79, 51, 0.14);
+  --accent-gradient: #e04f33;
+
+  --border-subtle: rgba(243, 241, 236, 0.11);
+  --border-strong: rgba(243, 241, 236, 0.28);
+  --shadow-card: none;
+  --badge-bg: rgba(243, 241, 236, 0.05);
+  --badge-text: #d6d3cb;
+}
+
+/* 2. LIGHT THEME (Warm Gallery Paper + Ink + Vermilion) */
+[data-theme='light'] {
+  --bg-primary: #f5f3ee;
+  --bg-secondary: #ebe8e0;
+  --bg-surface: #ffffff;
+  --bg-surface-solid: #ffffff;
+  --bg-surface-hover: #faf9f6;
+  --bg-glass: rgba(245, 243, 238, 0.92);
+
+  --text-primary: #141413;
+  --text-secondary: #57544d;
+  --text-muted: #848076;
+
+  --accent-primary: #d43d20;
+  --accent-secondary: #b02e15;
+  --accent-glow: rgba(212, 61, 32, 0.1);
+  --accent-gradient: #d43d20;
+
+  --border-subtle: rgba(20, 20, 19, 0.12);
+  --border-strong: rgba(20, 20, 19, 0.3);
+  --shadow-card: none;
+  --badge-bg: rgba(20, 20, 19, 0.05);
+  --badge-text: #363430;
+}
+
+/* 3. MIDNIGHT THEME (Deep Ink Slate + Warm Brass) */
+[data-theme='midnight'] {
+  --bg-primary: #0b0e14;
+  --bg-secondary: #11161f;
+  --bg-surface: #141a24;
+  --bg-surface-solid: #141a24;
+  --bg-surface-hover: #1a212e;
+  --bg-glass: rgba(11, 14, 20, 0.92);
+
+  --text-primary: #eef0f4;
+  --text-secondary: #9aa3b2;
+  --text-muted: #656e7d;
+
+  --accent-primary: #d4a359;
+  --accent-secondary: #b8873d;
+  --accent-glow: rgba(212, 163, 89, 0.14);
+  --accent-gradient: #d4a359;
+
+  --border-subtle: rgba(238, 240, 244, 0.11);
+  --border-strong: rgba(212, 163, 89, 0.4);
+  --shadow-card: none;
+  --badge-bg: rgba(238, 240, 244, 0.05);
+  --badge-text: #d6dbe3;
+}
+
+/* 4. CYBER THEME (Technical Olive/Graphite + Signal Lime) */
+[data-theme='cyber'] {
+  --bg-primary: #090b09;
+  --bg-secondary: #101310;
+  --bg-surface: #131713;
+  --bg-surface-solid: #131713;
+  --bg-surface-hover: #191f19;
+  --bg-glass: rgba(9, 11, 9, 0.92);
+
+  --text-primary: #eff2ed;
+  --text-secondary: #96a092;
+  --text-muted: #5f695c;
+
+  --accent-primary: #b8e640;
+  --accent-secondary: #98c722;
+  --accent-glow: rgba(184, 230, 64, 0.14);
+  --accent-gradient: #b8e640;
+
+  --border-subtle: rgba(239, 242, 237, 0.12);
+  --border-strong: rgba(184, 230, 64, 0.42);
+  --shadow-card: none;
+  --badge-bg: rgba(184, 230, 64, 0.08);
+  --badge-text: #d4f082;
+}
+
+/* 5. MINIMAL THEME (Monochrome Architectural) */
+[data-theme='minimal'] {
+  --bg-primary: #111111;
+  --bg-secondary: #171717;
+  --bg-surface: #191919;
+  --bg-surface-solid: #191919;
+  --bg-surface-hover: #212121;
+  --bg-glass: rgba(17, 17, 17, 0.92);
+
+  --text-primary: #fafafa;
+  --text-secondary: #a3a3a3;
+  --text-muted: #707070;
+
+  --accent-primary: #fafafa;
+  --accent-secondary: #d4d4d4;
+  --accent-glow: rgba(255, 255, 255, 0.08);
+  --accent-gradient: #fafafa;
+
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.3);
+  --shadow-card: none;
+  --badge-bg: rgba(255, 255, 255, 0.06);
+  --badge-text: #e5e5e5;
+}

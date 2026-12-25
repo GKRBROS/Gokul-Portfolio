@@ -1,0 +1,23 @@
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-bg--minimal {
+  background-image: linear-gradient(to right, var(--border-subtle) 1px, transparent 1px);
+  background-size: 25% 100%;
+  opacity: 0.22;
+}
+
+.ambient-bg--gradient {
+  background: radial-gradient(circle at 82% 16%, var(--accent-glow), transparent 46%);
+}
+
+.ambient-bg--particles,
+.ambient-bg--neural {
+  background: radial-gradient(circle at 50% 0%, var(--accent-glow), transparent 55%);
+  opacity: 0.55;
+}

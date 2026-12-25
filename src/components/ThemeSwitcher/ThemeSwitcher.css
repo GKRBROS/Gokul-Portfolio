@@ -1,0 +1,137 @@
+.theme-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(2, 6, 15, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.theme-modal {
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-strong);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.theme-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.theme-modal__title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--accent-primary);
+}
+
+.theme-modal__title h3 {
+  color: var(--text-primary);
+  font-size: 1.12rem;
+}
+
+.theme-label {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 0.65rem;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.55rem;
+}
+
+.theme-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.35rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.theme-swatch.is-active {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+  background: var(--badge-bg);
+}
+
+.theme-swatch__preview {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid;
+  display: grid;
+  place-items: center;
+}
+
+.theme-swatch__preview span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.theme-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.theme-pill {
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.theme-pill.is-active {
+  border-color: var(--accent-primary);
+  background: var(--badge-bg);
+  color: var(--accent-primary);
+}
+
+.theme-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.theme-modal__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .theme-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

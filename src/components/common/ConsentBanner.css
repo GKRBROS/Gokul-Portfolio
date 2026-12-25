@@ -1,0 +1,38 @@
+.consent-banner {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  z-index: 70;
+  max-width: 440px;
+  padding: 1rem 1.2rem;
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.consent-banner__text {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.consent-banner__icon {
+  color: var(--accent-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.consent-banner__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.consent-banner__actions .btn {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+}
