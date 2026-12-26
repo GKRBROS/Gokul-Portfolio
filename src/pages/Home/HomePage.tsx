@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
 import { Hero } from '../../components/Hero/Hero';
 import { About } from '../../components/About/About';
 import { Experience } from '../../components/Experience/Experience';
@@ -12,6 +13,7 @@ import { Contact } from '../../components/Contact/Contact';
 import { SeoManager } from '../../components/common/SeoManager';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { trackEvent } from '../../services/analytics/tracker';
+import { scrollToSection } from '../../services/navigation/sectionNavigation';
 import { HomepageSectionId } from '../../types/portfolio';
 
 const SECTION_MAP: Record<HomepageSectionId, React.ReactNode> = {
@@ -27,10 +29,54 @@ const SECTION_MAP: Record<HomepageSectionId, React.ReactNode> = {
 };
 
 export const HomePage: React.FC = () => {
-  const { profile } = usePortfolio();
+  const { profile, loading } = usePortfolio();
+  const location = useLocation();
+  const isInitialMount = useRef(true);
 
   useEffect(() => {
     void trackEvent('page_view', '/');
+  }, []);
+
+  // Scroll to URL hash on initial load, refresh, or route-back (e.g. /projects/:slug -> /#projects)
+  useEffect(() => {
+    const hash = location.hash.replace(/^#/, '');
+    if (!hash) {
+      isInitialMount.current = false;
+      return;
+    }
+
+    const behavior: ScrollBehavior = isInitialMount.current ? 'auto' : 'smooth';
+    isInitialMount.current = false;
+
+    const raf = requestAnimationFrame(() => {
+      scrollToSection(hash, { updateHistory: false, behavior });
+    });
+
+    // Re-align once delayed async content / fonts settle
+    const settleTimer = window.setTimeout(() => {
+      scrollToSection(hash, { updateHistory: false, behavior: 'auto' });
+    }, 260);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(settleTimer);
+    };
+  }, [location.hash, loading]);
+
+  // Synchronize browser back/forward history navigation with smooth section scrolling
+  useEffect(() => {
+    const onPopOrHash = () => {
+      if (window.location.pathname !== '/') return;
+      const targetId = window.location.hash.replace(/^#/, '') || 'home';
+      scrollToSection(targetId, { updateHistory: false });
+    };
+
+    window.addEventListener('popstate', onPopOrHash);
+    window.addEventListener('hashchange', onPopOrHash);
+    return () => {
+      window.removeEventListener('popstate', onPopOrHash);
+      window.removeEventListener('hashchange', onPopOrHash);
+    };
   }, []);
 
   const order = profile.sectionOrder?.length

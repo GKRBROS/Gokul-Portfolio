@@ -7,6 +7,7 @@ import {
   GitHubUser,
 } from '../../services/github/githubApi';
 import { trackEvent } from '../../services/analytics/tracker';
+import { Reveal } from '../common/MotionPrimitives';
 import './GitHubSection.css';
 
 export const GitHubSection: React.FC = () => {
@@ -44,16 +45,20 @@ export const GitHubSection: React.FC = () => {
   return (
     <section id="github" className="section">
       <div className="container">
-        <div className="section-header">
-          <span className="section-eyebrow">
-            <Github size={14} /> Open Source &amp; Repositories
-          </span>
-          <h2 className="section-title">GitHub Activity &amp; Code</h2>
-          <p className="section-subtitle">
-            Public repositories, language breakdown, and recent engineering updates via the GitHub
-            public API.
-          </p>
-        </div>
+        <Reveal>
+          <div className="section-header">
+            <div>
+              <span className="section-eyebrow">
+                <Github size={14} /> Open Source &amp; Repositories
+              </span>
+              <h2 className="section-title">GitHub Activity &amp; Code</h2>
+            </div>
+            <p className="section-subtitle" style={{ marginTop: 0 }}>
+              Public repositories, language breakdown, and recent engineering updates via the GitHub
+              public API.
+            </p>
+          </div>
+        </Reveal>
 
         {!target ? (
           <div className="glass-card github-empty-card">

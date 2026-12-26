@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Terminal, X, CornerDownLeft } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import { usePortfolio } from '../../context/PortfolioContext';
 import {
@@ -8,6 +9,7 @@ import {
   CommandExecutionContext,
 } from '../../services/commands/commandRegistry';
 import { downloadResumeFile } from '../../services/resume/downloadResume';
+import { scrollToSection } from '../../services/navigation/sectionNavigation';
 import { trackEvent } from '../../services/analytics/tracker';
 import './CommandPalette.css';
 
@@ -26,6 +28,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
     resetAppearance,
   } = useTheme();
   const { profile } = usePortfolio();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
@@ -58,7 +62,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
     setThreeDEnabled,
     resetAppearance,
     navigateToSection: (sectionId) => {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      if (location.pathname !== '/') {
+        navigate(`/#${sectionId}`);
+        return;
+      }
+      scrollToSection(sectionId, { updateHistory: true });
     },
     triggerResumeDownload: () => {
       void downloadResumeFile(profile.resumeUrl, profile.resumeFileName, 'cmd_palette');
@@ -127,7 +135,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
   if (!open) return null;
 
   return (
-    <div className="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div
+      className="cmd-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command Palette"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="cmd-modal glass-card">
         <div className="cmd-header">
           <Terminal size={17} className="cmd-header__icon" />

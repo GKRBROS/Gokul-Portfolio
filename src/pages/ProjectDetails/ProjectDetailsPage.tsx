@@ -12,7 +12,7 @@ export const ProjectDetailsPage: React.FC = () => {
   const project = projects.find((p) => p.slug === slug);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'auto' });
     if (project) {
       void trackEvent('page_view', `/projects/${project.slug}`);
     }

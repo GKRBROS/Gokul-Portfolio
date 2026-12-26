@@ -7,7 +7,7 @@
 
 .about-editorial__left {
   position: sticky;
-  top: calc(var(--nav-height) + 2rem);
+  top: calc(var(--effective-nav-height, var(--nav-height)) + 2rem);
 }
 
 .about-editorial__heading {

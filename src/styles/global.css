@@ -8,7 +8,9 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--effective-nav-height, var(--nav-height)) + 1rem);
   font-size: 16px;
+  overflow-x: clip;
 }
 
 [data-animations='off'] *,
@@ -38,7 +40,7 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color var(--transition-base), color var(--transition-base);
   -webkit-font-smoothing: antialiased;
 }
@@ -79,6 +81,7 @@ button {
   padding: 6.5rem 0;
   z-index: 1;
   border-top: 1px solid var(--border-subtle);
+  scroll-margin-top: calc(var(--effective-nav-height, var(--nav-height)) + 1rem);
 }
 
 .section-header {

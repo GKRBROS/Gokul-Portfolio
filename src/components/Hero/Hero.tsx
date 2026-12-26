@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { useTheme } from '../../context/ThemeContext';
 import { downloadResumeFile } from '../../services/resume/downloadResume';
+import { scrollToSection } from '../../services/navigation/sectionNavigation';
 import { trackEvent } from '../../services/analytics/tracker';
 import { MagneticButton } from '../common/MotionPrimitives';
 import './Hero.css';
@@ -34,7 +35,7 @@ export const Hero: React.FC = () => {
   const handlePrimaryCta = () => {
     const url = profile.primaryCtaUrl || '#projects';
     if (url.startsWith('#')) {
-      document.getElementById(url.slice(1))?.scrollIntoView({ behavior: 'smooth' });
+      scrollToSection(url, { updateHistory: true });
     } else {
       window.open(url, '_blank', 'noopener,noreferrer');
     }
@@ -231,6 +232,20 @@ export const Hero: React.FC = () => {
             </div>
           </motion.div>
         </div>
+      </div>
+
+      <div className="container">
+        <a
+          href="/#about"
+          className="hero-scroll-cue"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToSection('about', { updateHistory: true });
+          }}
+        >
+          <span>01 / Profile &amp; About</span>
+          <ArrowDownRight size={14} aria-hidden="true" />
+        </a>
       </div>
     </section>
   );

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowUpRight, Check, Copy, Loader2, Send } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { trackEvent } from '../../services/analytics/tracker';
+import { Reveal } from '../common/MotionPrimitives';
 import './Contact.css';
 
 const ENQUIRY_CATEGORIES = [
@@ -113,13 +114,15 @@ export const Contact: React.FC = () => {
   return (
     <section id="contact" className="section">
       <div className="container">
-        <span className="section-eyebrow">08 / Contact</span>
-        <h2 className="contact-display">
-          Let&apos;s build something <span className="editorial-serif contact-serif">intelligent.</span>
-        </h2>
+        <Reveal>
+          <span className="section-eyebrow">08 / Contact</span>
+          <h2 className="contact-display">
+            Let&apos;s build something <span className="editorial-serif contact-serif">intelligent.</span>
+          </h2>
+        </Reveal>
 
         <div className="contact-editorial-grid">
-          <div className="contact-channels-col">
+          <Reveal className="contact-channels-col" delay={0.05}>
             <p className="contact-avail">
               {profile.availabilityMessage ||
                 'Open to AI/ML engineering roles, Data Science collaborations, and intelligent product development.'}
@@ -165,7 +168,7 @@ export const Contact: React.FC = () => {
                 <span className="contact-ledger-text">{profile.location}</span>
               </div>
             </div>
-          </div>
+          </Reveal>
 
           {profile.contactFormEnabled && (
             <form className="contact-editorial-form" onSubmit={handleSubmit} noValidate>

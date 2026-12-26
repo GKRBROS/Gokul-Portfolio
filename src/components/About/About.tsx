@@ -10,7 +10,7 @@ export const About: React.FC = () => {
     <section id="about" className="section">
       <div className="container">
         <div className="about-editorial">
-          <div className="about-editorial__left">
+          <Reveal className="about-editorial__left" y={12}>
             <span className="section-eyebrow">01 / Profile</span>
             <h2 className="about-editorial__heading">
               {profile.aboutHeading || 'Combining AI Research with Product Engineering'}
@@ -32,7 +32,7 @@ export const About: React.FC = () => {
                 ))}
               </dl>
             )}
-          </div>
+          </Reveal>
 
           <div className="about-editorial__right">
             <Reveal>

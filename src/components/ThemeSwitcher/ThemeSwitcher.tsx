@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Palette, RotateCcw, X } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { BackgroundMode, ThemeId } from '../../types/portfolio';
@@ -35,10 +35,27 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ open, onClose }) =
     resetAppearance,
   } = useTheme();
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
-    <div className="theme-backdrop" role="dialog" aria-modal="true" aria-label="Theme Customizer">
+    <div
+      className="theme-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Theme Customizer"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="theme-modal glass-card">
         <div className="theme-modal__head">
           <div className="theme-modal__title">
