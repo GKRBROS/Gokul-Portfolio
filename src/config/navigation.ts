@@ -7,6 +7,7 @@ export const CORE_SECTION_IDS = [
   'projects',
   'skills',
   'education',
+  'arcade',
   'contact',
 ] as const;
 
@@ -21,6 +22,7 @@ export const DEFAULT_CORE_NAV_ITEMS: NavItemConfig[] = [
   { id: 'projects', label: 'Projects', href: '#projects', visible: true },
   { id: 'skills', label: 'Skills', href: '#skills', visible: true },
   { id: 'education', label: 'Education', href: '#education', visible: true },
+  { id: 'arcade', label: 'Arcade', href: '#arcade', visible: true },
   { id: 'contact', label: 'Contact', href: '#contact', visible: true },
 ];
 

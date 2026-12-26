@@ -7,6 +7,22 @@ export interface ScrollToSectionOptions {
   onProgrammaticStart?: (targetId: string) => void;
 }
 
+let cachedNavHeight = 68;
+
+/**
+ * Updates the cached navbar height from ResizeObserver so scroll/observer
+ * callbacks never trigger forced synchronous layout via getBoundingClientRect().
+ */
+export function setCachedNavHeight(height: number): void {
+  if (Number.isFinite(height) && height > 0) {
+    cachedNavHeight = Math.round(height);
+  }
+}
+
+export function getEffectiveNavHeight(): number {
+  return cachedNavHeight;
+}
+
 /**
  * Returns true when reduced motion is requested via OS/browser preference
  * or the portfolio's own `[data-animations="off"]` setting.
@@ -16,24 +32,6 @@ export function isReducedMotionActive(): boolean {
   const attr = document.documentElement.getAttribute('data-animations');
   if (attr === 'off') return true;
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-}
-
-/**
- * Returns the live height of the fixed navbar wrapper (including any
- * announcement banner), falling back to `--nav-height` (68px).
- */
-export function getEffectiveNavHeight(): number {
-  if (typeof document === 'undefined') return 68;
-  const header = document.querySelector<HTMLElement>('.navbar-wrapper');
-  if (header) {
-    const rect = header.getBoundingClientRect();
-    if (rect.height > 0) return Math.round(rect.height);
-  }
-  const raw = getComputedStyle(document.documentElement)
-    .getPropertyValue('--nav-height')
-    .trim();
-  const parsed = Number.parseFloat(raw);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 68;
 }
 
 /**
@@ -84,17 +82,25 @@ export function scrollToSection(
 }
 
 /**
- * Tracks the currently active section using IntersectionObserver with
- * top/bottom viewport boundary guards and programmatic-scroll locking
- * so the active navbar indicator never flickers during smooth scrolling.
+ * Tracks the currently active section using IntersectionObserver without
+ * forced synchronous layout reads or excessive state updates.
  */
 export function useActiveSection(sectionIds: string[], enabled: boolean) {
   const [activeSection, setActiveSection] = useState<string>(sectionIds[0] || 'home');
   const lockRef = useRef<{ targetId: string; until: number } | null>(null);
   const ratiosRef = useRef<Map<string, number>>(new Map());
+  const topsRef = useRef<Map<string, number>>(new Map());
+  const activeRef = useRef<string>(sectionIds[0] || 'home');
+
+  const commitActive = (next: string) => {
+    if (activeRef.current !== next) {
+      activeRef.current = next;
+      setActiveSection(next);
+    }
+  };
 
   const lockActiveSection = (targetId: string, durationMs = 750) => {
-    setActiveSection(targetId);
+    commitActive(targetId);
     lockRef.current = {
       targetId,
       until: performance.now() + durationMs,
@@ -111,15 +117,7 @@ export function useActiveSection(sectionIds: string[], enabled: boolean) {
       lockRef.current = null;
 
       if (window.scrollY < 48) {
-        setActiveSection(sectionIds[0]);
-        return;
-      }
-
-      const nearBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 28;
-      if (nearBottom) {
-        setActiveSection(sectionIds[sectionIds.length - 1]);
+        commitActive(sectionIds[0]);
         return;
       }
 
@@ -137,21 +135,18 @@ export function useActiveSection(sectionIds: string[], enabled: boolean) {
         }
       }
 
-      // Fallback to geometric containment when sections are taller than viewport
       if (bestRatio <= 0) {
         for (let i = sectionIds.length - 1; i >= 0; i--) {
           const id = sectionIds[i];
-          const el = document.getElementById(id);
-          if (!el) continue;
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= anchorY) {
+          const top = topsRef.current.get(id);
+          if (top !== undefined && top <= anchorY) {
             bestId = id;
             break;
           }
         }
       }
 
-      setActiveSection(bestId);
+      commitActive(bestId);
     };
 
     const navHeight = getEffectiveNavHeight();
@@ -159,25 +154,39 @@ export function useActiveSection(sectionIds: string[], enabled: boolean) {
       (entries) => {
         for (const entry of entries) {
           ratiosRef.current.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+          topsRef.current.set(entry.target.id, entry.boundingClientRect.top);
         }
         pickActive();
       },
       {
         rootMargin: `-${navHeight + 16}px 0px -42% 0px`,
-        threshold: [0, 0.1, 0.25, 0.5, 0.75],
+        threshold: [0, 0.12, 0.3, 0.6],
       }
     );
 
     ratiosRef.current.clear();
+    topsRef.current.clear();
     for (const id of sectionIds) {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     }
 
+    let rafId = 0;
     const onScroll = () => {
-      if (window.scrollY < 48 || window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 28) {
-        pickActive();
-      }
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        if (window.scrollY < 48) {
+          commitActive(sectionIds[0]);
+        } else if (
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 28
+        ) {
+          if (!lockRef.current || performance.now() >= lockRef.current.until) {
+            commitActive(sectionIds[sectionIds.length - 1]);
+          }
+        }
+      });
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -186,8 +195,9 @@ export function useActiveSection(sectionIds: string[], enabled: boolean) {
     return () => {
       observer.disconnect();
       window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [enabled, sectionIds]);
 
-  return { activeSection, setActiveSection, lockActiveSection };
+  return { activeSection, setActiveSection: commitActive, lockActiveSection };
 }

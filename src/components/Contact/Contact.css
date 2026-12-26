@@ -1,10 +1,11 @@
 .contact-display {
-  font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+  font-size: clamp(1.9rem, 6.5vw, 4.4rem);
   font-weight: 800;
-  line-height: 1.02;
+  line-height: 1.04;
   letter-spacing: -0.035em;
   margin-bottom: 3rem;
   max-width: 780px;
+  overflow-wrap: break-word;
 }
 
 .contact-serif {
@@ -52,9 +53,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   font-size: 1rem;
   font-weight: 500;
+  word-break: break-word;
 }
 
 .contact-ledger-link {

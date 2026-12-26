@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { Hero } from '../../components/Hero/Hero';
@@ -16,6 +16,12 @@ import { trackEvent } from '../../services/analytics/tracker';
 import { scrollToSection } from '../../services/navigation/sectionNavigation';
 import { HomepageSectionId } from '../../types/portfolio';
 
+const ArcadeSection = lazy(() =>
+  import('../../components/Arcade/ArcadeSection').then((m) => ({
+    default: m.ArcadeSection,
+  }))
+);
+
 const SECTION_MAP: Record<HomepageSectionId, React.ReactNode> = {
   hero: <Hero />,
   about: <About />,
@@ -25,6 +31,11 @@ const SECTION_MAP: Record<HomepageSectionId, React.ReactNode> = {
   education: <Education />,
   certifications: <Certifications />,
   github: <GitHubSection />,
+  arcade: (
+    <Suspense fallback={<section id="arcade" className="section"><div className="container">Loading GK Arcade…</div></section>}>
+      <ArcadeSection />
+    </Suspense>
+  ),
   contact: <Contact />,
 };
 

@@ -5,7 +5,11 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { downloadResumeFile } from '../../services/resume/downloadResume';
 import { CORE_NAV_ID_SET, toHomepageSectionId } from '../../config/navigation';
-import { scrollToSection, useActiveSection } from '../../services/navigation/sectionNavigation';
+import {
+  scrollToSection,
+  setCachedNavHeight,
+  useActiveSection,
+} from '../../services/navigation/sectionNavigation';
 import './Navbar.css';
 
 interface NavbarProps {
@@ -21,6 +25,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
 
   const headerRef = useRef<HTMLElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
+  const mobileCloseRef = useRef<HTMLButtonElement>(null);
+  const savedScrollYRef = useRef<number>(0);
 
   const visibleNavItems = useMemo(() => {
     const hidden = new Set(profile.hiddenSections || []);
@@ -43,7 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [resumeToast, setResumeToast] = useState<string | null>(null);
 
-  // Sync live header height (including optional announcement banner) to CSS variable
+  // Sync live header height (including optional announcement banner) without forcing layout in scroll handlers
   useEffect(() => {
     const el = headerRef.current;
     if (!el) return;
@@ -51,6 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
     const updateHeight = () => {
       const h = Math.round(el.getBoundingClientRect().height);
       if (h > 0) {
+        setCachedNavHeight(h);
         document.documentElement.style.setProperty('--effective-nav-height', `${h}px`);
       }
     };
@@ -62,11 +69,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
     return () => ro.disconnect();
   }, [profile.announcementBanner]);
 
-  // Track scrolled state for subtle glass surface transition
+  // Lightweight scrolled state check
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const next = window.scrollY > 20;
+        setScrolled((prev) => (prev === next ? prev : next));
+        ticking = false;
+      });
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    setScrolled(window.scrollY > 20);
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
@@ -75,12 +91,25 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
     setMobileOpen(false);
   }, [location.pathname]);
 
-  // Lock background scroll & handle Escape when mobile menu is open
+  // Lock background scroll cleanly (preserving exact scrollY) & handle Escape
   useEffect(() => {
     if (!mobileOpen) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    savedScrollYRef.current = window.scrollY;
+    const body = document.body;
+    const prevOverflow = body.style.overflow;
+    const prevPosition = body.style.position;
+    const prevTop = body.style.top;
+    const prevWidth = body.style.width;
+
+    body.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${savedScrollYRef.current}px`;
+    body.style.width = '100%';
+
+    const focusTimer = window.setTimeout(() => {
+      mobileCloseRef.current?.focus();
+    }, 40);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -91,13 +120,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
 
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKeyDown);
+      body.style.overflow = prevOverflow;
+      body.style.position = prevPosition;
+      body.style.top = prevTop;
+      body.style.width = prevWidth;
+      window.scrollTo({ top: savedScrollYRef.current, behavior: 'instant' as ScrollBehavior });
     };
   }, [mobileOpen]);
 
-  const navigateToSection = (rawHref: string) => {
-    setMobileOpen(false);
+  const navigateToSection = (rawHref: string, fromMobile = false) => {
+    if (fromMobile) {
+      setMobileOpen(false);
+    }
+
     if (rawHref.startsWith('/')) {
       navigate(rawHref);
       return;
@@ -109,16 +146,29 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
       return;
     }
 
-    lockActiveSection(id);
-    scrollToSection(id, { updateHistory: true });
+    // Wait a frame if closing mobile menu so body scroll-lock restores before scrolling
+    const performScroll = () => {
+      lockActiveSection(id);
+      scrollToSection(id, { updateHistory: true });
+    };
+
+    if (fromMobile) {
+      requestAnimationFrame(() => requestAnimationFrame(performScroll));
+    } else {
+      performScroll();
+    }
   };
 
-  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  const handleAnchorClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+    fromMobile = false
+  ) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;
     }
     e.preventDefault();
-    navigateToSection(href);
+    navigateToSection(href, fromMobile);
   };
 
   const handleResume = async () => {
@@ -128,164 +178,220 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
   };
 
   return (
-    <header
-      ref={headerRef}
-      className={`navbar-wrapper ${scrolled ? 'is-scrolled' : ''} ${mobileOpen ? 'is-menu-open' : ''}`}
-    >
-      {profile.announcementBanner && (
-        <div className="announcement-bar">{profile.announcementBanner}</div>
-      )}
-      <nav className="navbar container" aria-label="Main navigation">
-        {/* LEFT: Monogram + Brand Name */}
-        <a
-          href="/#home"
-          className="navbar__brand"
-          onClick={(e) => handleAnchorClick(e, '#home')}
-          aria-label={`${profile.brandName || 'Gokul Kiran'} — Return to top`}
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            className="navbar__monogram"
-            aria-hidden="true"
+    <>
+      <header
+        ref={headerRef}
+        className={`navbar-wrapper ${scrolled ? 'is-scrolled' : ''}`}
+      >
+        {profile.announcementBanner && (
+          <div className="announcement-bar">{profile.announcementBanner}</div>
+        )}
+        <nav className="navbar container" aria-label="Main navigation">
+          {/* LEFT: Monogram + Brand Name */}
+          <a
+            href="/#home"
+            className="navbar__brand"
+            onClick={(e) => handleAnchorClick(e, '#home')}
+            aria-label={`${profile.brandName || 'Gokul Kiran'} — Return to top`}
           >
-            <path
-              d="M11 5.5C7.4 5.5 4.5 8.4 4.5 12C4.5 15.6 7.4 18.5 11 18.5H12.5V12.5H9.5"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="square"
-            />
-            <path
-              d="M15.5 5.5V18.5M15.5 12L20 6M16.8 10.6L20.5 18.5"
-              stroke="var(--accent-primary)"
-              strokeWidth="1.6"
-              strokeLinecap="square"
-            />
-          </svg>
-          <span className="navbar__brand-text">{profile.brandName || 'Gokul Kiran'}</span>
-        </a>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              className="navbar__monogram"
+              aria-hidden="true"
+            >
+              <path
+                d="M11 5.5C7.4 5.5 4.5 8.4 4.5 12C4.5 15.6 7.4 18.5 11 18.5H12.5V12.5H9.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="square"
+              />
+              <path
+                d="M15.5 5.5V18.5M15.5 12L20 6M16.8 10.6L20.5 18.5"
+                stroke="var(--accent-primary)"
+                strokeWidth="1.6"
+                strokeLinecap="square"
+              />
+            </svg>
+            <span className="navbar__brand-text">{profile.brandName || 'Gokul Kiran'}</span>
+          </a>
 
-        {/* CENTER: Core Section Links */}
-        <ul className="navbar__links">
-          {visibleNavItems.map((item) => {
-            const targetId = item.href.replace(/^#/, '');
-            const isActive = isHomePage && activeSection === targetId;
-            return (
-              <li key={item.id} className="navbar__item">
-                <a
-                  href={`/#${targetId}`}
-                  className={`navbar__link ${isActive ? 'is-active' : ''}`}
-                  onClick={(e) => handleAnchorClick(e, item.href)}
-                  aria-current={isActive ? 'location' : undefined}
-                >
-                  {item.label}
-                  {isActive && (
-                    <motion.span
-                      layoutId="navUnderline"
-                      className="navbar__underline"
-                      transition={
-                        shouldReduceMotion
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 420, damping: 36 }
-                      }
-                    />
-                  )}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+          {/* CENTER: Core Section Links (Desktop) */}
+          <ul className="navbar__links">
+            {visibleNavItems.map((item) => {
+              const targetId = item.href.replace(/^#/, '');
+              const isActive = isHomePage && activeSection === targetId;
+              return (
+                <li key={item.id} className="navbar__item">
+                  <a
+                    href={`/#${targetId}`}
+                    className={`navbar__link ${isActive ? 'is-active' : ''}`}
+                    onClick={(e) => handleAnchorClick(e, item.href)}
+                    aria-current={isActive ? 'location' : undefined}
+                  >
+                    {item.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="navUnderline"
+                        className="navbar__underline"
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 420, damping: 36 }
+                        }
+                      />
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
 
-        {/* RIGHT: Minimal CMD, Minimal Theme, Primary Resume Action */}
-        <div className="navbar__actions">
-          <button
-            type="button"
-            className="navbar__icon-control"
-            onClick={onOpenCmd}
-            title="Command Palette (Ctrl+K / Cmd+K)"
-            aria-label="Open Command Palette"
-          >
-            <Command size={14} aria-hidden="true" />
-            <span>K</span>
-          </button>
+          {/* RIGHT: CMD, Theme, Resume & Mobile Menu Trigger */}
+          <div className="navbar__actions">
+            <button
+              type="button"
+              className="navbar__icon-control navbar__cmd-btn"
+              onClick={onOpenCmd}
+              title="Command Palette (Ctrl+K / Cmd+K)"
+              aria-label="Open Command Palette"
+            >
+              <Command size={14} aria-hidden="true" />
+              <span>K</span>
+            </button>
 
-          <button
-            type="button"
-            className="navbar__icon-control"
-            onClick={onOpenTheme}
-            title="Change Theme"
-            aria-label="Change Theme"
-          >
-            <SunMoon size={15} aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              className="navbar__icon-control"
+              onClick={onOpenTheme}
+              title="Change Theme"
+              aria-label="Change Theme"
+            >
+              <SunMoon size={16} aria-hidden="true" />
+            </button>
 
-          <button
-            type="button"
-            className="navbar__resume-btn"
-            onClick={handleResume}
-            aria-label="Download Resume"
-          >
-            <span>Resume</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              className="navbar__resume-btn"
+              onClick={handleResume}
+              aria-label="Download Resume"
+            >
+              <span>Resume</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </button>
 
-          <button
-            ref={mobileToggleRef}
-            type="button"
-            className="navbar__mobile-toggle"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-menu"
-          >
-            {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-          </button>
-        </div>
-      </nav>
+            <button
+              ref={mobileToggleRef}
+              type="button"
+              className="navbar__mobile-toggle"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-overlay"
+            >
+              {mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+            </button>
+          </div>
+        </nav>
+      </header>
 
+      {/* Full-Screen Fixed Mobile Navigation Overlay (outside header so backdrop-filter never clips it) */}
       <AnimatePresence>
         {mobileOpen && (
-          <>
-            <motion.div
-              className="navbar__mobile-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
-              onClick={() => setMobileOpen(false)}
-              aria-hidden="true"
-            />
-            <motion.div
-              id="mobile-nav-menu"
-              className="navbar__mobile-menu"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Mobile navigation"
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <nav className="navbar__mobile-inner" aria-label="Mobile section links">
-                {visibleNavItems.map((item) => {
+          <motion.div
+            id="mobile-nav-overlay"
+            className="mobile-nav-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation menu"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="mobile-nav-overlay__header container">
+              <a
+                href="/#home"
+                className="navbar__brand"
+                onClick={(e) => handleAnchorClick(e, '#home', true)}
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="navbar__monogram"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M11 5.5C7.4 5.5 4.5 8.4 4.5 12C4.5 15.6 7.4 18.5 11 18.5H12.5V12.5H9.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="square"
+                  />
+                  <path
+                    d="M15.5 5.5V18.5M15.5 12L20 6M16.8 10.6L20.5 18.5"
+                    stroke="var(--accent-primary)"
+                    strokeWidth="1.6"
+                    strokeLinecap="square"
+                  />
+                </svg>
+                <span className="navbar__brand-text">{profile.brandName || 'Gokul Kiran'}</span>
+              </a>
+
+              <button
+                ref={mobileCloseRef}
+                type="button"
+                className="mobile-nav-overlay__close"
+                onClick={() => {
+                  setMobileOpen(false);
+                  mobileToggleRef.current?.focus();
+                }}
+                aria-label="Close navigation menu"
+              >
+                <X size={22} aria-hidden="true" />
+              </button>
+            </div>
+
+            <nav className="mobile-nav-overlay__body container" aria-label="Mobile section links">
+              <ul className="mobile-nav-overlay__list">
+                {visibleNavItems.map((item, idx) => {
                   const targetId = item.href.replace(/^#/, '');
                   const isActive = isHomePage && activeSection === targetId;
                   return (
-                    <a
-                      key={item.id}
-                      href={`/#${targetId}`}
-                      className={`navbar__mobile-link ${isActive ? 'is-active' : ''}`}
-                      onClick={(e) => handleAnchorClick(e, item.href)}
-                      aria-current={isActive ? 'location' : undefined}
-                    >
-                      <span>{item.label}</span>
-                      {isActive && <span className="navbar__mobile-dot" aria-hidden="true" />}
-                    </a>
+                    <li key={item.id}>
+                      <a
+                        href={`/#${targetId}`}
+                        className={`mobile-nav-overlay__link ${isActive ? 'is-active' : ''}`}
+                        onClick={(e) => handleAnchorClick(e, item.href, true)}
+                        aria-current={isActive ? 'location' : undefined}
+                      >
+                        <span className="mobile-nav-overlay__num">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="mobile-nav-overlay__label">{item.label}</span>
+                        {isActive && <span className="mobile-nav-overlay__dot" aria-hidden="true" />}
+                      </a>
+                    </li>
                   );
                 })}
-                <div className="navbar__mobile-actions">
+              </ul>
+
+              <div className="mobile-nav-overlay__actions">
+                <button
+                  type="button"
+                  className="btn btn-primary mobile-nav-overlay__resume"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    void handleResume();
+                  }}
+                >
+                  <span>{profile.resumeButtonText || 'Download Resume'}</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </button>
+                <div className="mobile-nav-overlay__utils">
                   <button
                     type="button"
                     className="btn btn-secondary"
@@ -294,7 +400,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
                       onOpenCmd();
                     }}
                   >
-                    Command Palette
+                    <Command size={14} aria-hidden="true" />
+                    <span>Command Palette</span>
                   </button>
                   <button
                     type="button"
@@ -304,22 +411,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
                       onOpenTheme();
                     }}
                   >
-                    Theme
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      void handleResume();
-                    }}
-                  >
-                    {profile.resumeButtonText || 'Download Resume'}
+                    <SunMoon size={15} aria-hidden="true" />
+                    <span>Theme</span>
                   </button>
                 </div>
-              </nav>
-            </motion.div>
-          </>
+              </div>
+            </nav>
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -328,6 +426,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
           {resumeToast}
         </div>
       )}
-    </header>
+    </>
   );
 };

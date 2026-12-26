@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   FileText,
   FolderGit2,
+  Gamepad2,
   Github,
   Globe,
   GraduationCap,
@@ -39,6 +40,7 @@ import {
 import { askPortfolioAssistant } from '../../services/ai/portfolioAssistant';
 import { withAssetVersion } from '../../utils/cacheBuster';
 import { AdminAnalyticsTab } from './AdminAnalyticsTab';
+import { AdminArcadeTab } from './AdminArcadeTab';
 import {
   ExperienceItem,
   ProjectItem,
@@ -67,6 +69,7 @@ type AdminTab =
   | 'seo'
   | 'appearance'
   | 'ai'
+  | 'arcade'
   | 'contact';
 
 const NAV_TABS: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
@@ -85,6 +88,7 @@ const NAV_TABS: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
   { id: 'seo', label: 'SEO & GTM', icon: <Globe size={16} /> },
   { id: 'appearance', label: 'Appearance', icon: <Palette size={16} /> },
   { id: 'ai', label: 'AI Assistant', icon: <Bot size={16} /> },
+  { id: 'arcade', label: 'GK Arcade', icon: <Gamepad2 size={16} /> },
   { id: 'contact', label: 'Contact Settings', icon: <Mail size={16} /> },
 ];
 
@@ -561,6 +565,279 @@ export const AdminPage: React.FC = () => {
                     </div>
                   );
                 })}
+              </div>
+
+              <div className="admin-card-box">
+                <h3>Editorial Footer Settings</h3>
+                <div className="admin-field">
+                  <label>Closing Headline</label>
+                  <input
+                    value={draft.profile.footerConfig?.headline ?? ''}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        profile: {
+                          ...draft.profile,
+                          footerConfig: {
+                            headline: e.target.value,
+                            description: draft.profile.footerConfig?.description ?? '',
+                            ctaLabel: draft.profile.footerConfig?.ctaLabel ?? "LET'S TALK",
+                            ctaUrl: draft.profile.footerConfig?.ctaUrl ?? '#contact',
+                            availabilityText:
+                              draft.profile.footerConfig?.availabilityText ?? '',
+                            showAvailability:
+                              draft.profile.footerConfig?.showAvailability ?? true,
+                            showNavigation:
+                              draft.profile.footerConfig?.showNavigation ?? true,
+                            showCopyright:
+                              draft.profile.footerConfig?.showCopyright ?? true,
+                            surfaceStyle:
+                              draft.profile.footerConfig?.surfaceStyle ?? 'default',
+                            creditText: draft.profile.footerConfig?.creditText ?? '',
+                          },
+                        },
+                      })
+                    }
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Closing Description</label>
+                  <textarea
+                    rows={2}
+                    value={draft.profile.footerConfig?.description ?? ''}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        profile: {
+                          ...draft.profile,
+                          footerConfig: {
+                            ...(draft.profile.footerConfig ?? {
+                              headline: '',
+                              description: '',
+                              ctaLabel: "LET'S TALK",
+                              ctaUrl: '#contact',
+                              availabilityText: '',
+                              showAvailability: true,
+                              showNavigation: true,
+                              showCopyright: true,
+                              surfaceStyle: 'default' as const,
+                            }),
+                            description: e.target.value,
+                          },
+                        },
+                      })
+                    }
+                  />
+                </div>
+                <div className="admin-row-2">
+                  <div className="admin-field">
+                    <label>CTA Label</label>
+                    <input
+                      value={draft.profile.footerConfig?.ctaLabel ?? "LET'S TALK"}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          profile: {
+                            ...draft.profile,
+                            footerConfig: {
+                              ...(draft.profile.footerConfig ?? {
+                                headline: '',
+                                description: '',
+                                ctaLabel: "LET'S TALK",
+                                ctaUrl: '#contact',
+                                availabilityText: '',
+                                showAvailability: true,
+                                showNavigation: true,
+                                showCopyright: true,
+                                surfaceStyle: 'default' as const,
+                              }),
+                              ctaLabel: e.target.value,
+                            },
+                          },
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="admin-field">
+                    <label>CTA Destination (#contact or mailto:...)</label>
+                    <input
+                      value={draft.profile.footerConfig?.ctaUrl ?? '#contact'}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          profile: {
+                            ...draft.profile,
+                            footerConfig: {
+                              ...(draft.profile.footerConfig ?? {
+                                headline: '',
+                                description: '',
+                                ctaLabel: "LET'S TALK",
+                                ctaUrl: '#contact',
+                                availabilityText: '',
+                                showAvailability: true,
+                                showNavigation: true,
+                                showCopyright: true,
+                                surfaceStyle: 'default' as const,
+                              }),
+                              ctaUrl: e.target.value,
+                            },
+                          },
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+                <div className="admin-row-2">
+                  <div className="admin-field">
+                    <label>Availability Indicator Text</label>
+                    <input
+                      value={draft.profile.footerConfig?.availabilityText ?? ''}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          profile: {
+                            ...draft.profile,
+                            footerConfig: {
+                              ...(draft.profile.footerConfig ?? {
+                                headline: '',
+                                description: '',
+                                ctaLabel: "LET'S TALK",
+                                ctaUrl: '#contact',
+                                availabilityText: '',
+                                showAvailability: true,
+                                showNavigation: true,
+                                showCopyright: true,
+                                surfaceStyle: 'default' as const,
+                              }),
+                              availabilityText: e.target.value,
+                            },
+                          },
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="admin-field">
+                    <label>Footer Surface Style</label>
+                    <select
+                      value={draft.profile.footerConfig?.surfaceStyle ?? 'default'}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          profile: {
+                            ...draft.profile,
+                            footerConfig: {
+                              ...(draft.profile.footerConfig ?? {
+                                headline: '',
+                                description: '',
+                                ctaLabel: "LET'S TALK",
+                                ctaUrl: '#contact',
+                                availabilityText: '',
+                                showAvailability: true,
+                                showNavigation: true,
+                                showCopyright: true,
+                                surfaceStyle: 'default' as const,
+                              }),
+                              surfaceStyle: e.target.value as 'default' | 'elevated' | 'contrast',
+                            },
+                          },
+                        })
+                      }
+                    >
+                      <option value="default">Default (Secondary)</option>
+                      <option value="elevated">Elevated (Surface)</option>
+                      <option value="contrast">Contrast (Primary)</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="admin-inline-checks">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={draft.profile.footerConfig?.showAvailability ?? true}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          profile: {
+                            ...draft.profile,
+                            footerConfig: {
+                              ...(draft.profile.footerConfig ?? {
+                                headline: '',
+                                description: '',
+                                ctaLabel: "LET'S TALK",
+                                ctaUrl: '#contact',
+                                availabilityText: '',
+                                showAvailability: true,
+                                showNavigation: true,
+                                showCopyright: true,
+                                surfaceStyle: 'default' as const,
+                              }),
+                              showAvailability: e.target.checked,
+                            },
+                          },
+                        })
+                      }
+                    />{' '}
+                    Show Availability Indicator
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={draft.profile.footerConfig?.showNavigation ?? true}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          profile: {
+                            ...draft.profile,
+                            footerConfig: {
+                              ...(draft.profile.footerConfig ?? {
+                                headline: '',
+                                description: '',
+                                ctaLabel: "LET'S TALK",
+                                ctaUrl: '#contact',
+                                availabilityText: '',
+                                showAvailability: true,
+                                showNavigation: true,
+                                showCopyright: true,
+                                surfaceStyle: 'default' as const,
+                              }),
+                              showNavigation: e.target.checked,
+                            },
+                          },
+                        })
+                      }
+                    />{' '}
+                    Show Footer Navigation
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={draft.profile.footerConfig?.showCopyright ?? true}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          profile: {
+                            ...draft.profile,
+                            footerConfig: {
+                              ...(draft.profile.footerConfig ?? {
+                                headline: '',
+                                description: '',
+                                ctaLabel: "LET'S TALK",
+                                ctaUrl: '#contact',
+                                availabilityText: '',
+                                showAvailability: true,
+                                showNavigation: true,
+                                showCopyright: true,
+                                surfaceStyle: 'default' as const,
+                              }),
+                              showCopyright: e.target.checked,
+                            },
+                          },
+                        })
+                      }
+                    />{' '}
+                    Show Copyright Bar
+                  </label>
+                </div>
               </div>
             </div>
           )}
@@ -2071,6 +2348,27 @@ export const AdminPage: React.FC = () => {
                 {aiTestReply && <p className="admin-muted">{aiTestReply}</p>}
               </div>
             </div>
+          )}
+
+          {activeTab === 'arcade' && (
+            <AdminArcadeTab
+              arcade={
+                draft.profile.arcade ?? {
+                  enabled: true,
+                  multiplayerEnabled: true,
+                  games: { tictactoe: true, connect4: true },
+                  defaultDifficulty: 'medium',
+                  gokulDisplayName: draft.profile.shortName || 'Gokul Kiran',
+                  gokulAvailability: 'offline',
+                }
+              }
+              onChange={(nextArcade) =>
+                setDraft({
+                  ...draft,
+                  profile: { ...draft.profile, arcade: nextArcade },
+                })
+              }
+            />
           )}
 
           {activeTab === 'contact' && (

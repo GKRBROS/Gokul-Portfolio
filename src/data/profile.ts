@@ -6,7 +6,7 @@ export const defaultProfile: ProfileData = {
   faviconUrl: '',
   announcementBanner: '',
   copyrightText: '© 2026 Gokul Kiran Radhakrishnan. All rights reserved.',
-  footerText: 'Engineered with React, Three.js & Framer Motion.',
+  footerText: '',
   navItems: [
     { id: 'home', label: 'Home', href: '#home', visible: true },
     { id: 'about', label: 'About', href: '#about', visible: true },
@@ -16,6 +16,7 @@ export const defaultProfile: ProfileData = {
     { id: 'education', label: 'Education', href: '#education', visible: true },
     { id: 'certifications', label: 'Certifications', href: '#certifications', visible: true },
     { id: 'github', label: 'GitHub', href: '#github', visible: true },
+    { id: 'arcade', label: 'Arcade', href: '#arcade', visible: true },
     { id: 'contact', label: 'Contact', href: '#contact', visible: true },
   ],
   sectionOrder: [
@@ -27,6 +28,7 @@ export const defaultProfile: ProfileData = {
     'education',
     'certifications',
     'github',
+    'arcade',
     'contact',
   ],
   hiddenSections: [],
@@ -163,5 +165,29 @@ export const defaultProfile: ProfileData = {
         keywords: ['contact', 'email', 'linkedin', 'reach', 'hire', 'message'],
       },
     ],
+  },
+  arcade: {
+    enabled: true,
+    multiplayerEnabled: true,
+    games: {
+      tictactoe: true,
+      connect4: true,
+    },
+    defaultDifficulty: 'medium',
+    gokulDisplayName: 'Gokul Kiran',
+    gokulAvailability: 'offline',
+  },
+  footerConfig: {
+    headline: "Have an interesting idea? Let's build something intelligent.",
+    description:
+      "I'm always interested in meaningful conversations, challenging projects and opportunities to build useful technology.",
+    ctaLabel: "LET'S TALK",
+    ctaUrl: '#contact',
+    availabilityText: 'Available for interesting collaborations',
+    showAvailability: true,
+    showNavigation: true,
+    showCopyright: true,
+    surfaceStyle: 'default',
+    creditText: '',
   },
 };

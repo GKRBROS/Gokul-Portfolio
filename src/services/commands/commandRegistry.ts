@@ -110,7 +110,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
 
   // Navigation
-  ...(['home', 'about', 'experience', 'projects', 'skills', 'education', 'github', 'contact'] as const).map(
+  ...(['home', 'about', 'experience', 'projects', 'skills', 'education', 'github', 'arcade', 'contact'] as const).map(
     (sec) => ({
       command: `/${sec}`,
       description: `Scroll to ${sec.charAt(0).toUpperCase() + sec.slice(1)} section`,

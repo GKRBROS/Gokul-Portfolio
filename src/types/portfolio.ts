@@ -1,3 +1,5 @@
+import { ArcadeSettings } from './arcade';
+
 export type ThemeId = 'dark' | 'light' | 'midnight' | 'cyber' | 'minimal';
 export type BackgroundMode = 'particles' | 'neural' | 'gradient' | 'minimal';
 
@@ -10,6 +12,7 @@ export type HomepageSectionId =
   | 'education'
   | 'certifications'
   | 'github'
+  | 'arcade'
   | 'contact';
 
 export interface AppearanceSettings {
@@ -32,6 +35,19 @@ export interface SocialLinkItem {
   id: string;
   label: string;
   url: string;
+}
+
+export interface FooterConfig {
+  headline: string;
+  description: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  availabilityText: string;
+  showAvailability: boolean;
+  showNavigation: boolean;
+  showCopyright: boolean;
+  surfaceStyle: 'default' | 'elevated' | 'contrast';
+  creditText?: string;
 }
 
 export interface ProfileData {
@@ -128,6 +144,12 @@ export interface ProfileData {
       keywords: string[];
     }[];
   };
+
+  // GK Arcade
+  arcade?: ArcadeSettings;
+
+  // Editorial Footer
+  footerConfig?: FooterConfig;
 }
 
 export interface ExperienceItem {

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   ProfileData,
+  FooterConfig,
   ExperienceItem,
   ProjectItem,
   SkillCategory,
@@ -65,7 +66,14 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         return {
           ...initialState,
           ...parsed,
-          profile: { ...defaultProfile, ...(parsed.profile || {}) },
+          profile: {
+            ...defaultProfile,
+            ...(parsed.profile || {}),
+            footerConfig: {
+              ...(defaultProfile.footerConfig as FooterConfig),
+              ...(parsed.profile?.footerConfig || {}),
+            },
+          },
         };
       }
     } catch {
@@ -110,7 +118,14 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
       setState((prev) => ({
         profile: profRes.data?.data
-          ? { ...defaultProfile, ...(profRes.data.data as Partial<ProfileData>) }
+          ? {
+              ...defaultProfile,
+              ...(profRes.data.data as Partial<ProfileData>),
+              footerConfig: {
+                ...(defaultProfile.footerConfig as FooterConfig),
+                ...((profRes.data.data as Partial<ProfileData>).footerConfig || {}),
+              },
+            }
           : prev.profile,
         experiences:
           expRes.data && expRes.data.length > 0
