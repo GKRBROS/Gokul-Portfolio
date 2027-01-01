@@ -36,9 +36,24 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ title, description, proj
       'og:description',
       description || profile.seo.ogDescription || finalDesc
     );
+
+    const baseUrl = (profile.seo.canonicalUrl || 'https://www.gokulkiran.site/').replace(/\/+$/, '');
+    const pageUrl = `${baseUrl}${window.location.pathname === '/' ? '/' : window.location.pathname}`;
+    let canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.rel = 'canonical';
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.href = pageUrl;
+    setMeta('meta[property="og:url"]', 'property', 'og:url', pageUrl);
+
     if (profile.seo.ogImage) {
-      setMeta('meta[property="og:image"]', 'property', 'og:image', profile.seo.ogImage);
-      setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', profile.seo.ogImage);
+      const absImg = profile.seo.ogImage.startsWith('http')
+        ? profile.seo.ogImage
+        : `${baseUrl}${profile.seo.ogImage.startsWith('/') ? '' : '/'}${profile.seo.ogImage}`;
+      setMeta('meta[property="og:image"]', 'property', 'og:image', absImg);
+      setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', absImg);
     }
 
     const ldId = 'gk-jsonld';
@@ -51,11 +66,18 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ title, description, proj
     }
 
     const sameAs = [profile.linkedinUrl, profile.githubUrl].filter(Boolean);
+    const personImg = profile.seo.ogImage
+      ? profile.seo.ogImage.startsWith('http')
+        ? profile.seo.ogImage
+        : `${baseUrl}${profile.seo.ogImage.startsWith('/') ? '' : '/'}${profile.seo.ogImage}`
+      : `${baseUrl}/images/gokul-profile-cutout.png`;
 
     const graph: Record<string, unknown>[] = [
       {
         '@type': 'Person',
         name: profile.fullName,
+        url: `${baseUrl}/`,
+        image: personImg,
         jobTitle: 'AI/ML Developer & Data Science Master Student',
         description: profile.subheadline,
         email: `mailto:${profile.email}`,
@@ -64,11 +86,12 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ title, description, proj
       {
         '@type': 'WebSite',
         name: finalTitle,
-        url: profile.seo.canonicalUrl,
+        url: `${baseUrl}/`,
       },
       {
         '@type': 'ProfilePage',
         name: finalTitle,
+        url: pageUrl,
         about: { '@type': 'Person', name: profile.fullName },
       },
     ];

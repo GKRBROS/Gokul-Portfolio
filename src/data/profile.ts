@@ -135,8 +135,8 @@ export const defaultProfile: ProfileData = {
     ogTitle: 'Gokul Kiran Radhakrishnan — AI/ML & Data Science Portfolio',
     ogDescription:
       'Building intelligent applications and AI-powered products by combining machine learning, artificial intelligence, data science and software engineering.',
-    ogImage: '/images/gokul-profile-cutout.png',
-    canonicalUrl: 'https://gokulkiran.dev/',
+    ogImage: 'https://www.gokulkiran.site/images/gokul-profile-cutout.png',
+    canonicalUrl: 'https://www.gokulkiran.site/',
     gtmContainerId: 'GTM-5P2LL5J9',
     ga4MeasurementId: import.meta.env.VITE_GA4_MEASUREMENT_ID || '',
   },
