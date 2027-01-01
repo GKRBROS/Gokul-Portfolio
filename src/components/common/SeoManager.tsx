@@ -37,7 +37,7 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ title, description, proj
       description || profile.seo.ogDescription || finalDesc
     );
 
-    const baseUrl = (profile.seo.canonicalUrl || 'https://www.gokulkiran.site/').replace(/\/+$/, '');
+    const baseUrl = (profile.seo.canonicalUrl || 'https://gokulkiran.site/').replace(/\/+$/, '');
     const pageUrl = `${baseUrl}${window.location.pathname === '/' ? '/' : window.location.pathname}`;
     let canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonicalEl) {
@@ -65,7 +65,7 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ title, description, proj
       document.head.appendChild(script);
     }
 
-    const sameAs = [profile.linkedinUrl, profile.githubUrl].filter(Boolean);
+    const sameAs = [profile.linkedinUrl, profile.githubUrl || 'https://github.com/GKRBROS'].filter(Boolean);
     const personImg = profile.seo.ogImage
       ? profile.seo.ogImage.startsWith('http')
         ? profile.seo.ogImage
@@ -85,7 +85,8 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ title, description, proj
       },
       {
         '@type': 'WebSite',
-        name: finalTitle,
+        name: 'Gokul Portfolio',
+        alternateName: 'Gokul Kiran Portfolio',
         url: `${baseUrl}/`,
       },
       {

@@ -127,16 +127,16 @@ export const defaultProfile: ProfileData = {
   },
 
   seo: {
-    title: 'Gokul Kiran Radhakrishnan — AI/ML & Data Science Portfolio',
+    title: 'Gokul Kiran Radhakrishnan | AI/ML & Data Science Portfolio',
     description:
-      "Explore the portfolio of Gokul Kiran Radhakrishnan, an AI/ML Developer and Data Science master's student based in Germany, showcasing machine learning, computer vision, AI applications and software development projects.",
+      "Explore Gokul Kiran Radhakrishnan's portfolio featuring AI, Machine Learning, Data Science, Python projects and software development.",
     keywords:
       'Gokul Kiran Radhakrishnan, AI Developer, ML Engineer, Data Science, University of Trier, Computer Vision, Deep Learning, Portfolio',
-    ogTitle: 'Gokul Kiran Radhakrishnan — AI/ML & Data Science Portfolio',
+    ogTitle: 'Gokul Kiran Radhakrishnan | AI/ML & Data Science Portfolio',
     ogDescription:
-      'Building intelligent applications and AI-powered products by combining machine learning, artificial intelligence, data science and software engineering.',
-    ogImage: 'https://www.gokulkiran.site/images/gokul-profile-cutout.png',
-    canonicalUrl: 'https://www.gokulkiran.site/',
+      "AI/ML Developer and Data Science Master's student showcasing projects, technical skills and experience.",
+    ogImage: 'https://gokulkiran.site/images/gokul-profile-cutout.png',
+    canonicalUrl: 'https://gokulkiran.site/',
     gtmContainerId: 'GTM-5P2LL5J9',
     ga4MeasurementId: import.meta.env.VITE_GA4_MEASUREMENT_ID || '',
   },

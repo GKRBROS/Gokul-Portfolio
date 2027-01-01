@@ -18,7 +18,11 @@ export const About: React.FC = () => {
 
             {profile.avatarUrl && (
               <div className="about-portrait-frame">
-                <img src={profile.avatarUrl} alt={profile.fullName} loading="lazy" />
+                <img
+                  src={profile.avatarUrl}
+                  alt="Gokul Kiran Radhakrishnan - AI and Data Science Developer"
+                  loading="lazy"
+                />
               </div>
             )}
 

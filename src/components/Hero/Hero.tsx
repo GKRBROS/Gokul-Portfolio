@@ -206,7 +206,7 @@ export const Hero: React.FC = () => {
               {!portraitFailed && (profile.avatarUrl || '/images/gokul-profile-cutout.png') ? (
                 <img
                   src={profile.avatarUrl || '/images/gokul-profile-cutout.png'}
-                  alt={profile.fullName}
+                  alt="Gokul Kiran Radhakrishnan - AI and Data Science Developer"
                   style={{
                     transform: `translate(${profile.avatarOffsetX ?? 0}px, ${
                       profile.avatarOffsetY ?? 0
