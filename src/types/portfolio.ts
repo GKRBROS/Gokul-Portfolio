@@ -100,9 +100,11 @@ export interface ProfileData {
   }[];
   interests: string[];
 
-  // Resume
+  // Resume (English & German)
   resumeUrl: string;
   resumeFileName: string;
+  resumeUrlDe?: string;
+  resumeFileNameDe?: string;
 
   // Visual Defaults (published by admin)
   appearanceDefaults: AppearanceSettings;

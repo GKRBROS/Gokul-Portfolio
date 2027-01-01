@@ -3,7 +3,8 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, Download } from 'lucide-react
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { useTheme } from '../../context/ThemeContext';
-import { downloadResumeFile } from '../../services/resume/downloadResume';
+import { useLanguage } from '../../context/LanguageContext';
+import { downloadResumeFile, resolveResumeForLanguage } from '../../services/resume/downloadResume';
 import { scrollToSection } from '../../services/navigation/sectionNavigation';
 import { trackEvent } from '../../services/analytics/tracker';
 import { MagneticButton } from '../common/MotionPrimitives';
@@ -14,6 +15,7 @@ const EvaHero3D = lazy(() => import('./EvaHero3D'));
 export const Hero: React.FC = () => {
   const { profile } = usePortfolio();
   const { appearance } = useTheme();
+  const { language, t } = useLanguage();
   const [roleIndex, setRoleIndex] = useState(0);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [portraitFailed, setPortraitFailed] = useState(false);
@@ -27,7 +29,8 @@ export const Hero: React.FC = () => {
   }, [appearance.animationsEnabled, profile.roles.length]);
 
   const handleResume = async () => {
-    const res = await downloadResumeFile(profile.resumeUrl, profile.resumeFileName, 'hero');
+    const resolved = resolveResumeForLanguage(profile, language);
+    const res = await downloadResumeFile(resolved.url, resolved.fileName, `hero_${resolved.lang}`);
     setStatusMsg(res.message);
     setTimeout(() => setStatusMsg(null), 3500);
   };
@@ -111,12 +114,12 @@ export const Hero: React.FC = () => {
             transition={{ duration: 0.5, delay: 0.3 }}
           >
             <MagneticButton className="btn btn-primary" onClick={handlePrimaryCta}>
-              <span>{profile.primaryCtaLabel || 'Explore My Work'}</span>
+              <span>{t.hero.exploreWork}</span>
               <ArrowRight size={15} />
             </MagneticButton>
             <button className="btn btn-secondary" onClick={handleResume}>
               <Download size={15} />
-              <span>{profile.resumeButtonText || 'Download Resume'}</span>
+              <span>{t.hero.downloadResume}</span>
             </button>
           </motion.div>
 

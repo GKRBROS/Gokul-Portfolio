@@ -116,39 +116,47 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           .order('sort_order', { ascending: true }),
       ]);
 
-      setState((prev) => ({
-        profile: profRes.data?.data
-          ? {
-              ...defaultProfile,
-              ...(profRes.data.data as Partial<ProfileData>),
-              footerConfig: {
-                ...(defaultProfile.footerConfig as FooterConfig),
-                ...((profRes.data.data as Partial<ProfileData>).footerConfig || {}),
-              },
-            }
-          : prev.profile,
-        experiences:
-          expRes.data && expRes.data.length > 0
-            ? expRes.data.map((r) => expFromDb(r as Record<string, unknown>))
-            : prev.experiences,
-        projects:
-          projRes.data && projRes.data.length > 0
-            ? projRes.data.map((r) => projectFromDb(r as Record<string, unknown>))
-            : prev.projects,
-        skillCategories:
-          skillRes.data && skillRes.data.length > 0
-            ? skillRes.data.map((r) => skillFromDb(r as Record<string, unknown>))
-            : prev.skillCategories,
-        languages: prev.languages,
-        education:
-          eduRes.data && eduRes.data.length > 0
-            ? eduRes.data.map((r) => eduFromDb(r as Record<string, unknown>))
-            : prev.education,
-        certifications:
-          certRes.data && certRes.data.length > 0
-            ? certRes.data.map((r) => certFromDb(r as Record<string, unknown>))
-            : prev.certifications,
-      }));
+      setState((prev) => {
+        const next: PortfolioState = {
+          profile: profRes.data?.data
+            ? {
+                ...defaultProfile,
+                ...(profRes.data.data as Partial<ProfileData>),
+                footerConfig: {
+                  ...(defaultProfile.footerConfig as FooterConfig),
+                  ...((profRes.data.data as Partial<ProfileData>).footerConfig || {}),
+                },
+              }
+            : prev.profile,
+          experiences:
+            expRes.data && expRes.data.length > 0
+              ? expRes.data.map((r) => expFromDb(r as Record<string, unknown>))
+              : prev.experiences,
+          projects:
+            projRes.data && projRes.data.length > 0
+              ? projRes.data.map((r) => projectFromDb(r as Record<string, unknown>))
+              : prev.projects,
+          skillCategories:
+            skillRes.data && skillRes.data.length > 0
+              ? skillRes.data.map((r) => skillFromDb(r as Record<string, unknown>))
+              : prev.skillCategories,
+          languages: prev.languages,
+          education:
+            eduRes.data && eduRes.data.length > 0
+              ? eduRes.data.map((r) => eduFromDb(r as Record<string, unknown>))
+              : prev.education,
+          certifications:
+            certRes.data && certRes.data.length > 0
+              ? certRes.data.map((r) => certFromDb(r as Record<string, unknown>))
+              : prev.certifications,
+        };
+        try {
+          localStorage.setItem(LOCAL_PUBLISHED_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
     } catch {
       // Keep fallback seed data if Supabase tables aren't initialized yet
     } finally {

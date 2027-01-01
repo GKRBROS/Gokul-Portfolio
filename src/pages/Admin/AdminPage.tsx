@@ -38,6 +38,7 @@ import {
   skillToDb,
 } from '../../services/supabase/cmsSync';
 import { askPortfolioAssistant } from '../../services/ai/portfolioAssistant';
+import { extractGitHubUsername } from '../../services/github/githubApi';
 import { withAssetVersion } from '../../utils/cacheBuster';
 import { AdminAnalyticsTab } from './AdminAnalyticsTab';
 import { AdminArcadeTab } from './AdminArcadeTab';
@@ -114,7 +115,7 @@ export const AdminPage: React.FC = () => {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
-  const [draft, setDraft] = useState<PortfolioState>(() => ({
+  const [draft, setDraftState] = useState<PortfolioState>(() => ({
     profile: portfolio.profile,
     experiences: portfolio.experiences,
     projects: portfolio.projects,
@@ -123,6 +124,34 @@ export const AdminPage: React.FC = () => {
     education: portfolio.education,
     certifications: portfolio.certifications,
   }));
+  const hasEditedRef = React.useRef(false);
+  const setDraft: React.Dispatch<React.SetStateAction<PortfolioState>> = (updater) => {
+    hasEditedRef.current = true;
+    setDraftState(updater);
+  };
+
+  // Sync draft once Supabase finishes loading published data if user hasn't edited yet
+  useEffect(() => {
+    if (portfolio.loading || hasEditedRef.current) return;
+    setDraftState({
+      profile: portfolio.profile,
+      experiences: portfolio.experiences,
+      projects: portfolio.projects,
+      skillCategories: portfolio.skillCategories,
+      languages: portfolio.languages,
+      education: portfolio.education,
+      certifications: portfolio.certifications,
+    });
+  }, [
+    portfolio.loading,
+    portfolio.profile,
+    portfolio.experiences,
+    portfolio.projects,
+    portfolio.skillCategories,
+    portfolio.languages,
+    portfolio.education,
+    portfolio.certifications,
+  ]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -203,6 +232,9 @@ export const AdminPage: React.FC = () => {
         contentVersion: version,
         avatarUrl: withAssetVersion(draft.profile.avatarUrl, version),
         resumeUrl: withAssetVersion(draft.profile.resumeUrl, version),
+        resumeUrlDe: draft.profile.resumeUrlDe
+          ? withAssetVersion(draft.profile.resumeUrlDe, version)
+          : draft.profile.resumeUrlDe,
         heroModel: {
           ...draft.profile.heroModel,
           modelUrl: withAssetVersion(draft.profile.heroModel.modelUrl, version),
@@ -249,7 +281,8 @@ export const AdminPage: React.FC = () => {
           if (error) throw error;
         }
       }
-      setDraft(nextDraft);
+      hasEditedRef.current = false;
+      setDraftState(nextDraft);
       portfolio.updateLocalPublished(nextDraft);
       await portfolio.refreshPortfolio();
       notify('All changes published & asset caches refreshed.');
@@ -1840,37 +1873,70 @@ export const AdminPage: React.FC = () => {
           {activeTab === 'github' && (
             <div className="admin-panel-stack">
               <h2>GitHub Integration Settings</h2>
-              <div className="admin-field">
-                <label>Public GitHub Profile URL</label>
-                <input
-                  placeholder="https://github.com/your-username"
-                  value={draft.profile.githubUrl}
-                  onChange={(e) =>
-                    setDraft({ ...draft, profile: { ...draft.profile, githubUrl: e.target.value } })
-                  }
-                />
+              <div className="admin-row-2">
+                <div className="admin-field">
+                  <label>Public GitHub Profile URL</label>
+                  <input
+                    placeholder="https://github.com/your-username"
+                    value={draft.profile.githubUrl}
+                    onChange={(e) => {
+                      const url = e.target.value;
+                      const extracted = extractGitHubUsername(url);
+                      setDraft({
+                        ...draft,
+                        profile: {
+                          ...draft.profile,
+                          githubUrl: url,
+                          githubUsername: extracted || draft.profile.githubUsername,
+                        },
+                      });
+                    }}
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>GitHub Username</label>
+                  <input
+                    placeholder="your-username"
+                    value={draft.profile.githubUsername}
+                    onChange={(e) => {
+                      const username = e.target.value.replace(/^@/, '').trim();
+                      setDraft({
+                        ...draft,
+                        profile: {
+                          ...draft.profile,
+                          githubUsername: username,
+                          githubUrl:
+                            draft.profile.githubUrl ||
+                            (username ? `https://github.com/${username}` : ''),
+                        },
+                      });
+                    }}
+                  />
+                </div>
               </div>
             </div>
           )}
 
           {activeTab === 'resume' && (
             <div className="admin-panel-stack">
-              <h2>Resume Management</h2>
-              <div className="admin-row-2">
+              <h2>Resume Management (English &amp; German)</h2>
+              <div className="admin-field">
+                <label>Resume Button Text</label>
+                <input
+                  value={draft.profile.resumeButtonText}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      profile: { ...draft.profile, resumeButtonText: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="admin-card-box">
+                <h3>English Resume (EN)</h3>
                 <div className="admin-field">
-                  <label>Resume Button Text</label>
-                  <input
-                    value={draft.profile.resumeButtonText}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        profile: { ...draft.profile, resumeButtonText: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-                <div className="admin-field">
-                  <label>Active Resume PDF URL</label>
+                  <label>Active English Resume PDF URL</label>
                   <input
                     value={draft.profile.resumeUrl}
                     onChange={(e) =>
@@ -1878,29 +1944,69 @@ export const AdminPage: React.FC = () => {
                     }
                   />
                 </div>
+                <div className="admin-field">
+                  <label>Upload New English Resume PDF</label>
+                  <input
+                    type="file"
+                    accept="application/pdf"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const url = await handleFileUpload(file, 'resume');
+                      if (url) {
+                        setDraft({
+                          ...draft,
+                          profile: {
+                            ...draft.profile,
+                            resumeUrl: url,
+                            resumeFileName: file.name,
+                          },
+                        });
+                        notify('English Resume PDF uploaded. Click Publish Changes to activate.');
+                      }
+                    }}
+                  />
+                </div>
               </div>
-              <div className="admin-field">
-                <label>Upload New Resume PDF</label>
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const url = await handleFileUpload(file, 'resume');
-                    if (url) {
+
+              <div className="admin-card-box">
+                <h3>German Resume / Lebenslauf (DE)</h3>
+                <div className="admin-field">
+                  <label>Active German Resume PDF URL</label>
+                  <input
+                    value={draft.profile.resumeUrlDe || ''}
+                    placeholder="/resume/Gokul_Kiran_Radhakrishnan_Lebenslauf.pdf"
+                    onChange={(e) =>
                       setDraft({
                         ...draft,
-                        profile: {
-                          ...draft.profile,
-                          resumeUrl: url,
-                          resumeFileName: file.name,
-                        },
-                      });
-                      notify('Resume PDF uploaded. Click Publish Changes to activate.');
+                        profile: { ...draft.profile, resumeUrlDe: e.target.value },
+                      })
                     }
-                  }}
-                />
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Upload New German Resume PDF</label>
+                  <input
+                    type="file"
+                    accept="application/pdf"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const url = await handleFileUpload(file, 'resume-de');
+                      if (url) {
+                        setDraft({
+                          ...draft,
+                          profile: {
+                            ...draft.profile,
+                            resumeUrlDe: url,
+                            resumeFileNameDe: file.name,
+                          },
+                        });
+                        notify('German Resume PDF uploaded. Click Publish Changes to activate.');
+                      }
+                    }}
+                  />
+                </div>
               </div>
             </div>
           )}

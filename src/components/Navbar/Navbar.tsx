@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Menu, X, ArrowUpRight, Command, SunMoon } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Command, SunMoon, QrCode } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { usePortfolio } from '../../context/PortfolioContext';
-import { downloadResumeFile } from '../../services/resume/downloadResume';
+import { useLanguage } from '../../context/LanguageContext';
+import { downloadResumeFile, resolveResumeForLanguage } from '../../services/resume/downloadResume';
 import { CORE_NAV_ID_SET, toHomepageSectionId } from '../../config/navigation';
 import {
   scrollToSection,
@@ -15,10 +16,12 @@ import './Navbar.css';
 interface NavbarProps {
   onOpenCmd: () => void;
   onOpenTheme: () => void;
+  onOpenHrCard: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme, onOpenHrCard }) => {
   const { profile } = usePortfolio();
+  const { language, toggleLanguage, t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const shouldReduceMotion = useReducedMotion();
@@ -172,7 +175,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
   };
 
   const handleResume = async () => {
-    const res = await downloadResumeFile(profile.resumeUrl, profile.resumeFileName, 'navbar');
+    const resolved = resolveResumeForLanguage(profile, language);
+    const res = await downloadResumeFile(resolved.url, resolved.fileName, `navbar_${resolved.lang}`);
     setResumeToast(res.message);
     setTimeout(() => setResumeToast(null), 3500);
   };
@@ -223,6 +227,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
             {visibleNavItems.map((item) => {
               const targetId = item.href.replace(/^#/, '');
               const isActive = isHomePage && activeSection === targetId;
+              const translatedLabel =
+                t.nav[targetId as keyof typeof t.nav] ?? item.label;
               return (
                 <li key={item.id} className="navbar__item">
                   <a
@@ -231,7 +237,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
                     onClick={(e) => handleAnchorClick(e, item.href)}
                     aria-current={isActive ? 'location' : undefined}
                   >
-                    {item.label}
+                    {translatedLabel}
                     {isActive && (
                       <motion.span
                         layoutId="navUnderline"
@@ -249,8 +255,29 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
             })}
           </ul>
 
-          {/* RIGHT: CMD, Theme, Resume & Mobile Menu Trigger */}
+          {/* RIGHT: Lang, HR Card, CMD, Theme, Resume & Mobile Menu Trigger */}
           <div className="navbar__actions">
+            <button
+              type="button"
+              className="navbar__icon-control"
+              onClick={toggleLanguage}
+              title="Switch Language (EN / DE)"
+              aria-label={`Switch language (current: ${language.toUpperCase()})`}
+            >
+              <span>{language.toUpperCase()}</span>
+            </button>
+
+            <button
+              type="button"
+              className="navbar__icon-control navbar__hrcard-btn"
+              onClick={onOpenHrCard}
+              title={t.nav.hrCard}
+              aria-label={t.nav.hrCard}
+            >
+              <QrCode size={14} aria-hidden="true" />
+              <span className="navbar__hrcard-label">{t.nav.hrCard}</span>
+            </button>
+
             <button
               type="button"
               className="navbar__icon-control navbar__cmd-btn"
@@ -276,9 +303,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
               type="button"
               className="navbar__resume-btn"
               onClick={handleResume}
-              aria-label="Download Resume"
+              aria-label={t.nav.resume}
             >
-              <span>Resume</span>
+              <span>{t.nav.resume}</span>
               <ArrowUpRight size={14} aria-hidden="true" />
             </button>
 
@@ -388,10 +415,28 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
                     void handleResume();
                   }}
                 >
-                  <span>{profile.resumeButtonText || 'Download Resume'}</span>
+                  <span>{t.hero.downloadResume}</span>
                   <ArrowUpRight size={15} aria-hidden="true" />
                 </button>
                 <div className="mobile-nav-overlay__utils">
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onOpenHrCard();
+                    }}
+                  >
+                    <QrCode size={14} aria-hidden="true" />
+                    <span>{t.nav.hrCard}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={toggleLanguage}
+                  >
+                    <span>Lang: {language.toUpperCase()}</span>
+                  </button>
                   <button
                     type="button"
                     className="btn btn-secondary"
@@ -401,7 +446,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme }) => {
                     }}
                   >
                     <Command size={14} aria-hidden="true" />
-                    <span>Command Palette</span>
+                    <span>CMD</span>
                   </button>
                   <button
                     type="button"

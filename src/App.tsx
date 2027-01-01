@@ -3,14 +3,15 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { PortfolioProvider } from './context/PortfolioContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { AmbientBackground } from './components/Background/AmbientBackground';
 import { Navbar } from './components/Navbar/Navbar';
 import { Footer } from './components/Footer/Footer';
 import { CommandPalette } from './components/CommandPalette/CommandPalette';
 import { ThemeSwitcher } from './components/ThemeSwitcher/ThemeSwitcher';
+import { HRCardModal } from './components/HRCard/HRCardModal';
 import { AIChat } from './components/AIChat/AIChat';
 import { ConsentBanner } from './components/common/ConsentBanner';
-import { PortfolioLoader } from './components/common/PortfolioLoader';
 import { HomePage } from './pages/Home/HomePage';
 
 const ProjectDetailsPage = lazy(() =>
@@ -21,6 +22,9 @@ const ProjectDetailsPage = lazy(() =>
 const AdminPage = lazy(() =>
   import('./pages/Admin/AdminPage').then((m) => ({ default: m.AdminPage }))
 );
+const HRCardPage = lazy(() =>
+  import('./pages/HRCard/HRCardPage').then((m) => ({ default: m.HRCardPage }))
+);
 
 const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
@@ -29,6 +33,7 @@ const AnimatedRoutes: React.FC = () => {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<HomePage />} />
         <Route path="/projects/:slug" element={<ProjectDetailsPage />} />
+        <Route path="/card" element={<HRCardPage />} />
         <Route path="/admin" element={<AdminPage />} />
       </Routes>
     </AnimatePresence>
@@ -38,6 +43,7 @@ const AnimatedRoutes: React.FC = () => {
 const AppShell: React.FC = () => {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
+  const [hrCardOpen, setHrCardOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [consentOpen, setConsentOpen] = useState(false);
 
@@ -54,11 +60,11 @@ const AppShell: React.FC = () => {
 
   return (
     <>
-      <PortfolioLoader />
       <AmbientBackground />
       <Navbar
         onOpenCmd={() => setCmdOpen(true)}
         onOpenTheme={() => setThemeOpen(true)}
+        onOpenHrCard={() => setHrCardOpen(true)}
       />
 
       <Suspense
@@ -75,6 +81,7 @@ const AppShell: React.FC = () => {
 
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
       <ThemeSwitcher open={themeOpen} onClose={() => setThemeOpen(false)} />
+      <HRCardModal open={hrCardOpen} onClose={() => setHrCardOpen(false)} />
       <AIChat open={chatOpen} onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)} />
       <ConsentBanner forceOpen={consentOpen} onCloseForce={() => setConsentOpen(false)} />
     </>
@@ -84,13 +91,15 @@ const AppShell: React.FC = () => {
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <PortfolioProvider>
-          <BrowserRouter>
-            <AppShell />
-          </BrowserRouter>
-        </PortfolioProvider>
-      </ThemeProvider>
+      <LanguageProvider>
+        <ThemeProvider>
+          <PortfolioProvider>
+            <BrowserRouter>
+              <AppShell />
+            </BrowserRouter>
+          </PortfolioProvider>
+        </ThemeProvider>
+      </LanguageProvider>
     </MotionConfig>
   );
 }

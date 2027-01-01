@@ -293,6 +293,9 @@
   .navbar__link {
     font-size: 0.82rem;
   }
+  .navbar__hrcard-label {
+    display: none;
+  }
 }
 
 /* Tablet portrait & mobile (<1024px): eliminate costly backdrop-filter over WebGL canvas */

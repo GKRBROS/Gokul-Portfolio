@@ -103,6 +103,8 @@ export const defaultProfile: ProfileData = {
   ],
   resumeUrl: '/resume/Gokul_Kiran_Radhakrishnan_Resume.pdf',
   resumeFileName: 'Gokul_Kiran_Radhakrishnan_Resume.pdf',
+  resumeUrlDe: '/resume/Gokul_Kiran_Radhakrishnan_Lebenslauf.pdf',
+  resumeFileNameDe: 'Gokul_Kiran_Radhakrishnan_Lebenslauf.pdf',
 
   appearanceDefaults: {
     theme: 'dark',

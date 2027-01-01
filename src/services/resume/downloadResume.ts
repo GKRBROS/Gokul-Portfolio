@@ -1,8 +1,32 @@
 import { trackEvent } from '../analytics/tracker';
+import { ProfileData } from '../../types/portfolio';
+import { PortfolioLanguage } from '../../context/LanguageContext';
 
 export interface ResumeDownloadResult {
   success: boolean;
   message: string;
+}
+
+/**
+ * Resolves the appropriate resume URL and filename for the selected language,
+ * falling back to the primary English resume if the German file is not set.
+ */
+export function resolveResumeForLanguage(
+  profile: Pick<ProfileData, 'resumeUrl' | 'resumeFileName' | 'resumeUrlDe' | 'resumeFileNameDe'>,
+  language: PortfolioLanguage
+): { url: string; fileName: string; lang: PortfolioLanguage } {
+  if (language === 'de' && profile.resumeUrlDe) {
+    return {
+      url: profile.resumeUrlDe,
+      fileName: profile.resumeFileNameDe || 'Gokul_Kiran_Radhakrishnan_Lebenslauf.pdf',
+      lang: 'de',
+    };
+  }
+  return {
+    url: profile.resumeUrl,
+    fileName: profile.resumeFileName || 'Gokul_Kiran_Radhakrishnan_Resume.pdf',
+    lang: 'en',
+  };
 }
 
 /**
