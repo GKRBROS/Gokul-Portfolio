@@ -64,13 +64,187 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/assets/index-a2MHPz0z.js"></script>
+    <script type="module" crossorigin src="/assets/index-DiVHsd-a.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/motion-vendor-_wBbXMvi.js">
-    <link rel="modulepreload" crossorigin href="/assets/three-vendor-62lBWael.js">
+    <link rel="modulepreload" crossorigin href="/assets/three-vendor-DJTADTeL.js">
     <link rel="modulepreload" crossorigin href="/assets/supabase-vendor-gggzLGR4.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-CYIfW59O.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-DH5yEamu.css">
   </head>
   <body>
+    <!-- Rubik's Cube Editorial Loader -->
+    <style>
+      #rubik-loader {
+        --s: 38px;
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 56px;
+        background: #0c0d0e;
+        color: #f3f1ec;
+        font-family: 'JetBrains Mono', ui-monospace, system-ui, sans-serif;
+        font-size: 0.82rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+      }
+      #rubik-loader.done {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #rubik-loader .stage {
+        width: calc(var(--s) * 3);
+        height: calc(var(--s) * 3);
+        perspective: 720px;
+      }
+      #rubik-loader .cube,
+      #rubik-loader .c {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform-style: preserve-3d;
+      }
+      #rubik-loader .cube {
+        transform: rotateX(-28deg) rotateY(-38deg);
+        transition: transform 0.8s cubic-bezier(0.3, 1.3, 0.5, 1);
+      }
+      #rubik-loader.solved .cube {
+        transform: rotateX(-28deg) rotateY(322deg);
+      }
+      #rubik-loader i {
+        position: absolute;
+        box-sizing: border-box;
+        width: var(--s);
+        height: var(--s);
+        margin: calc(var(--s) / -2);
+        background: #16171a;
+        border: 2px solid #0c0d0e;
+        border-radius: 6px;
+        backface-visibility: hidden;
+      }
+      #rubik-loader .txt {
+        color: #a19e96;
+      }
+      #rubik-loader.solved .txt {
+        color: #e04f33;
+      }
+    </style>
+
+    <div id="rubik-loader" role="status" aria-label="Loading portfolio">
+      <div class="stage"><div class="cube"></div></div>
+      <div class="txt">Loading</div>
+    </div>
+    <noscript><style>#rubik-loader { display: none; }</style></noscript>
+
+    <script>
+      (() => {
+        const el = document.getElementById('rubik-loader');
+        if (!el) return;
+        const cube = el.querySelector('.cube');
+        const txt = el.querySelector('.txt');
+        const S = 38;
+        const cubies = [];
+        // [face transform, axis, side, sticker color] — matched to portfolio palette
+        const faces = [
+          ['rotateY(0deg)', 2, 1, '#e04f33'],
+          ['rotateY(180deg)', 2, -1, '#5fd3b3'],
+          ['rotateY(90deg)', 0, 1, '#f3f1ec'],
+          ['rotateY(-90deg)', 0, -1, '#8fb8ff'],
+          ['rotateX(90deg)', 1, -1, '#d4a359'],
+          ['rotateX(-90deg)', 1, 1, '#a99bf5']
+        ];
+
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+              const node = document.createElement('div');
+              node.className = 'c';
+              for (const [turn, axis, side, color] of faces) {
+                const f = document.createElement('i');
+                f.style.transform = `${turn} translateZ(${S / 2}px)`;
+                if ([x, y, z][axis] === side) f.style.background = color;
+                node.append(f);
+              }
+              cube.append(node);
+              cubies.push({ node, m: new DOMMatrix().translate(x * S, y * S, z * S) });
+            }
+          }
+        }
+
+        const draw = (c, m = c.m) => {
+          c.node.style.transform = m.toString();
+        };
+
+        const layerOf = ([axis, layer]) =>
+          cubies.filter((c) => Math.round([c.m.m41, c.m.m42, c.m.m43][axis] / S) === layer);
+        const rot = (axis, deg) =>
+          new DOMMatrix().rotateAxisAngle(+(axis === 0), +(axis === 1), +(axis === 2), deg);
+        const commit = (list, move, dir) =>
+          list.forEach((c) => {
+            c.m = rot(move[0], 90 * dir).multiply(c.m);
+            draw(c);
+          });
+
+        // [axis, layer, direction]
+        const solve = [
+          [0, 1, 1],
+          [1, -1, -1],
+          [2, 1, 1],
+          [0, -1, -1],
+          [1, 1, 1],
+          [2, -1, 1],
+          [0, 1, -1],
+          [1, -1, 1]
+        ];
+        cubies.forEach((c) => draw(c));
+
+        let loaded = document.readyState === 'complete';
+        window.addEventListener('load', () => {
+          loaded = true;
+        });
+        setTimeout(() => {
+          loaded = true;
+        }, 5500);
+
+        function finish() {
+          el.classList.add('solved');
+          if (txt) txt.textContent = 'Ready';
+          setTimeout(() => el.classList.add('done'), 750);
+          setTimeout(() => el.remove(), 1350);
+        }
+
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          finish();
+          return;
+        }
+
+        [...solve].reverse().forEach((m) => commit(layerOf(m), m, -m[2]));
+
+        let n = 0;
+        function next() {
+          if (n === solve.length) return finish();
+          if (n === solve.length - 1 && !loaded) return setTimeout(next, 90);
+          const move = solve[n++];
+          const list = layerOf(move);
+          const start = performance.now();
+          requestAnimationFrame(function frame(now) {
+            const t = Math.min(Math.max((now - start) / 220, 0), 1);
+            const ease = t * t * (3 - 2 * t);
+            if (t < 1) {
+              list.forEach((c) => draw(c, rot(move[0], 90 * move[2] * ease).multiply(c.m)));
+              return requestAnimationFrame(frame);
+            }
+            commit(list, move, move[2]);
+            setTimeout(next, 35);
+          });
+        }
+        setTimeout(next, 240);
+      })();
+    </script>
+
     <!-- Google Tag Manager (noscript) -->
     <noscript>
       <iframe
