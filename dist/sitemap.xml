@@ -1,27 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://gokulkiran.dev/</loc>
+    <loc>https://www.gokulkiran.site/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://gokulkiran.dev/projects/voice-bot-application</loc>
+    <loc>https://www.gokulkiran.site/card</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://gokulkiran.dev/projects/geovision</loc>
+    <loc>https://www.gokulkiran.site/projects/voice-bot-application</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://gokulkiran.dev/projects/streamlining-hospital-waste-management</loc>
+    <loc>https://www.gokulkiran.site/projects/geovision</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://gokulkiran.dev/projects/voice-emotion-recognition</loc>
+    <loc>https://www.gokulkiran.site/projects/streamlining-hospital-waste-management</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.gokulkiran.site/projects/voice-emotion-recognition</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

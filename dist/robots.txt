@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://gokulkiran.dev/sitemap.xml
+Sitemap: https://www.gokulkiran.site/sitemap.xml
