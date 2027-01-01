@@ -72,17 +72,20 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ title, description, proj
         : `${baseUrl}${profile.seo.ogImage.startsWith('/') ? '' : '/'}${profile.seo.ogImage}`
       : `${baseUrl}/images/gokul-profile-cutout.png`;
 
+    const personEntity: Record<string, unknown> = {
+      '@type': 'Person',
+      '@id': `${baseUrl}/#person`,
+      name: profile.fullName,
+      url: `${baseUrl}/`,
+      image: personImg,
+      jobTitle: 'AI/ML Developer & Data Science Master Student',
+      description: profile.subheadline,
+      email: `mailto:${profile.email}`,
+      sameAs,
+    };
+
     const graph: Record<string, unknown>[] = [
-      {
-        '@type': 'Person',
-        name: profile.fullName,
-        url: `${baseUrl}/`,
-        image: personImg,
-        jobTitle: 'AI/ML Developer & Data Science Master Student',
-        description: profile.subheadline,
-        email: `mailto:${profile.email}`,
-        sameAs,
-      },
+      personEntity,
       {
         '@type': 'WebSite',
         name: 'Gokul Portfolio',
@@ -93,7 +96,8 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ title, description, proj
         '@type': 'ProfilePage',
         name: finalTitle,
         url: pageUrl,
-        about: { '@type': 'Person', name: profile.fullName },
+        mainEntity: personEntity,
+        about: { '@id': `${baseUrl}/#person` },
       },
     ];
 
