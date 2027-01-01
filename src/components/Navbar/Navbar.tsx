@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { downloadResumeFile, resolveResumeForLanguage } from '../../services/resume/downloadResume';
 import { CORE_NAV_ID_SET, toHomepageSectionId } from '../../config/navigation';
 import {
   scrollToSection,
@@ -50,7 +49,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme, onOpenHr
 
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [resumeToast, setResumeToast] = useState<string | null>(null);
 
   // Sync live header height (including optional announcement banner) without forcing layout in scroll handlers
   useEffect(() => {
@@ -174,11 +172,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme, onOpenHr
     navigateToSection(href, fromMobile);
   };
 
-  const handleResume = async () => {
-    const resolved = resolveResumeForLanguage(profile, language);
-    const res = await downloadResumeFile(resolved.url, resolved.fileName, `navbar_${resolved.lang}`);
-    setResumeToast(res.message);
-    setTimeout(() => setResumeToast(null), 3500);
+  const handleResume = () => {
+    window.dispatchEvent(new CustomEvent('gk:open-resume-modal'));
   };
 
   return (
@@ -465,12 +460,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCmd, onOpenTheme, onOpenHr
           </motion.div>
         )}
       </AnimatePresence>
-
-      {resumeToast && (
-        <div className="navbar__toast" role="status">
-          {resumeToast}
-        </div>
-      )}
     </>
   );
 };

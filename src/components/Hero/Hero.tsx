@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { downloadResumeFile, resolveResumeForLanguage } from '../../services/resume/downloadResume';
 import { scrollToSection } from '../../services/navigation/sectionNavigation';
 import { trackEvent } from '../../services/analytics/tracker';
 import { MagneticButton } from '../common/MotionPrimitives';
@@ -15,9 +14,8 @@ const EvaHero3D = lazy(() => import('./EvaHero3D'));
 export const Hero: React.FC = () => {
   const { profile } = usePortfolio();
   const { appearance } = useTheme();
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const [roleIndex, setRoleIndex] = useState(0);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [portraitFailed, setPortraitFailed] = useState(false);
 
   useEffect(() => {
@@ -28,11 +26,8 @@ export const Hero: React.FC = () => {
     return () => clearInterval(interval);
   }, [appearance.animationsEnabled, profile.roles.length]);
 
-  const handleResume = async () => {
-    const resolved = resolveResumeForLanguage(profile, language);
-    const res = await downloadResumeFile(resolved.url, resolved.fileName, `hero_${resolved.lang}`);
-    setStatusMsg(res.message);
-    setTimeout(() => setStatusMsg(null), 3500);
+  const handleResume = () => {
+    window.dispatchEvent(new CustomEvent('gk:open-resume-modal'));
   };
 
   const handlePrimaryCta = () => {
@@ -122,12 +117,6 @@ export const Hero: React.FC = () => {
               <span>{t.hero.downloadResume}</span>
             </button>
           </motion.div>
-
-          {statusMsg && (
-            <p className="hero-status-msg" role="status">
-              {statusMsg}
-            </p>
-          )}
 
           <motion.div
             className="hero-meta-footer"

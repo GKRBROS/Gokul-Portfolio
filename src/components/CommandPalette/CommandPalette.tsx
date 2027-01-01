@@ -3,13 +3,11 @@ import { Terminal, X, CornerDownLeft } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import { usePortfolio } from '../../context/PortfolioContext';
-import { useLanguage } from '../../context/LanguageContext';
 import {
   COMMAND_REGISTRY,
   executeCommand,
   CommandExecutionContext,
 } from '../../services/commands/commandRegistry';
-import { downloadResumeFile, resolveResumeForLanguage } from '../../services/resume/downloadResume';
 import { scrollToSection } from '../../services/navigation/sectionNavigation';
 import { trackEvent } from '../../services/analytics/tracker';
 import './CommandPalette.css';
@@ -29,7 +27,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
     resetAppearance,
   } = useTheme();
   const { profile } = usePortfolio();
-  const { language } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -71,8 +68,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       scrollToSection(sectionId, { updateHistory: true });
     },
     triggerResumeDownload: () => {
-      const resolved = resolveResumeForLanguage(profile, language);
-      void downloadResumeFile(resolved.url, resolved.fileName, `cmd_palette_${resolved.lang}`);
+      window.dispatchEvent(new CustomEvent('gk:open-resume-modal'));
     },
     openExternalUrl: (url, label) => {
       if (!url) {

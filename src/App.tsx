@@ -10,6 +10,7 @@ import { Footer } from './components/Footer/Footer';
 import { CommandPalette } from './components/CommandPalette/CommandPalette';
 import { ThemeSwitcher } from './components/ThemeSwitcher/ThemeSwitcher';
 import { HRCardModal } from './components/HRCard/HRCardModal';
+import { ResumeDownloadModal } from './components/common/ResumeDownloadModal';
 import { AIChat } from './components/AIChat/AIChat';
 import { ConsentBanner } from './components/common/ConsentBanner';
 import { HomePage } from './pages/Home/HomePage';
@@ -44,8 +45,15 @@ const AppShell: React.FC = () => {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [hrCardOpen, setHrCardOpen] = useState(false);
+  const [resumeModalOpen, setResumeModalOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [consentOpen, setConsentOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpenResumeModal = () => setResumeModalOpen(true);
+    window.addEventListener('gk:open-resume-modal', onOpenResumeModal);
+    return () => window.removeEventListener('gk:open-resume-modal', onOpenResumeModal);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -82,6 +90,7 @@ const AppShell: React.FC = () => {
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
       <ThemeSwitcher open={themeOpen} onClose={() => setThemeOpen(false)} />
       <HRCardModal open={hrCardOpen} onClose={() => setHrCardOpen(false)} />
+      <ResumeDownloadModal open={resumeModalOpen} onClose={() => setResumeModalOpen(false)} />
       <AIChat open={chatOpen} onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)} />
       <ConsentBanner forceOpen={consentOpen} onCloseForce={() => setConsentOpen(false)} />
     </>
